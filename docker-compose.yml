@@ -1,0 +1,43 @@
+services:
+  # 1. Smoke / acceptance test (RunCheckerTest.py).
+  cevae-test:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cevae:cpu
+    container_name: cevae-test
+    command: python RunCheckerTest.py
+    volumes:
+      - ./output:/app/output
+      - ./examples:/app/examples
+
+  # 2. Pytest suite.
+  cevae-pytest:
+    image: cevae:cpu
+    container_name: cevae-pytest
+    command: python -m pytest tests/ -v
+    depends_on: [cevae-test]
+
+  # 3. Real inference with the pre-trained checkpoint
+  #    (требует data/imagenet-pre-trained-cevae.ckpt — см. data/README.md).
+  cevae-demo:
+    image: cevae:cpu
+    container_name: cevae-demo
+    command: >
+      python examples/quickstart.py
+        --checkpoint /app/data/imagenet-pre-trained-cevae.ckpt
+        --output /app/output
+    volumes:
+      - ./data:/app/data:ro
+      - ./output:/app/output
+      - ./examples:/app/examples
+
+  # 4. Verify the inference output against the bundled exemplary image.
+  cevae-verify:
+    image: cevae:cpu
+    container_name: cevae-verify
+    command: python examples/verify_expected.py
+    volumes:
+      - ./output:/app/output:ro
+      - ./examples:/app/examples:ro
+    depends_on: [cevae-demo]

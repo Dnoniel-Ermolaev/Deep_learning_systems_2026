@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+
+# Virtual envs
+.venv/
+venv/
+env/
+
+# Build / dist
+build/
+dist/
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store
+*.swp
+
+# Project artefacts
+training_logs/
+output/
+examples/_actual_output*.png
+debug.log
+
+# Heavy data and checkpoints — never commit these.
+# (data/README.md must stay in the repo so it is whitelisted explicitly.)
+data/*
+!data/README.md
+!data/.gitkeep
+*.ckpt
+*.pth

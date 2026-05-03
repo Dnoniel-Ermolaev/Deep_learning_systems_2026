@@ -1,0 +1,47 @@
+# Git/CI metadata
+.git
+.gitignore
+.github
+.gitattributes
+
+# Python build artefacts
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+*.so
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+htmlcov
+build
+dist
+*.egg-info
+
+# Virtual environments
+.venv
+venv
+env
+
+# Editor / IDE
+.idea
+.vscode
+*.swp
+
+# Heavy artefacts that should be mounted, not baked in
+training_logs
+output
+data/*.ckpt
+data/*.pth
+data/LSUI*
+*.ckpt
+*.pth
+
+# Documentation source PNGs in the README. Kept inside the image only if
+# really needed; they add ~17 MB. Comment the next line to bundle them.
+assets/*.png
+
+# Local test outputs
+examples/output
+examples/_actual_output*.png

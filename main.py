@@ -5,7 +5,10 @@ import numpy as np
 from PIL import Image
 import torch
 import torchvision
-import wandb
+try:
+    import wandb  # only needed for full-blown training with W&B logging
+except ImportError:  # pragma: no cover - keep main.py importable without wandb
+    wandb = None
 import lightning as L
 from lightning import pytorch as pl
 from lightning import seed_everything
@@ -118,6 +121,9 @@ class ImageLogger(Callback):
 
     @rank_zero_only
     def _wandb(self, pl_module, images, batch_idx, split):
+        if wandb is None:
+            logger.warning("wandb is not installed; skipping image logging.")
+            return
         grids = dict()
         for k in images:
             grid = torchvision.utils.make_grid(images[k])

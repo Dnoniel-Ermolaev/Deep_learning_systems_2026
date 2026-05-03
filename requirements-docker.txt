@@ -1,0 +1,28 @@
+# Slim CPU-friendly requirements used inside the Docker image.
+# Differences vs. requirements.txt:
+#   * torch / torchvision are installed separately from the CPU index
+#     in the Dockerfile (so they do not appear here).
+#   * `wandb` and `pudb` are dropped (not needed for inference / tests).
+#
+# All version pins match the ones used in the paper.
+
+albumentations==1.3.1
+lightning==2.2.0.post0
+numpy==1.26.4
+omegaconf==2.3.0
+opencv_python_headless==4.9.0.80
+Pillow==10.3.0
+pytorch_msssim==1.0.0
+PyYAML==6.0.1
+Requests==2.31.0
+scipy==1.13.0
+scikit-image==0.22.0
+termcolor==2.4.0
+thop==0.1.1.post2209072238
+torchmetrics==1.2.1
+tqdm==4.66.2
+pytest==8.1.1
+
+# Lightning 2.2 still relies on `pkg_resources`, which was removed from
+# setuptools 70+. Pin a compatible version so the import does not crash.
+setuptools<70

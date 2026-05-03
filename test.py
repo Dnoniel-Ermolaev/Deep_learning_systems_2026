@@ -1,6 +1,7 @@
 import argparse
 import shutil
 import sys
+import time
 
 from torch.utils.data import Dataset, DataLoader
 
@@ -23,6 +24,15 @@ from pathlib import Path
 import yaml
 from tqdm import tqdm
 from omegaconf import OmegaConf
+
+
+def _resolve_device(requested: str) -> torch.device:
+    """Pick a sensible torch device: honour the user's request, but fall back
+    to CPU if CUDA is not available so that test.py also works on a laptop."""
+    if requested.startswith("cuda") and not torch.cuda.is_available():
+        print(colored("CUDA was requested but is not available -> falling back to CPU.", print_color))
+        return torch.device("cpu")
+    return torch.device(requested)
 
 
 def check_is_image_file(f: Path):
@@ -109,8 +119,9 @@ def chunk_list(lst, n):
 
 
 def run(opt):
-    # Device
-    device = torch.device(opt.device)
+    # Device (works on both GPU and CPU — falls back to CPU automatically).
+    device = _resolve_device(opt.device)
+    on_cuda = device.type == "cuda"
 
     # If config is not set, load it using the checkpoint folder as a reference
     if opt.config is None:
@@ -139,20 +150,27 @@ def run(opt):
         print(colored(f'Model MACS: {macs}', print_color))
         print(colored(f'Model Params: {params}', print_color))
 
-    testing_data_loader = DataLoader(dataset=test_dset, batch_size=opt.batch_size, shuffle=False, num_workers=8)
+    testing_data_loader = DataLoader(dataset=test_dset, batch_size=opt.batch_size,
+                                     shuffle=False, num_workers=opt.num_workers)
     print(colored(f'Reconstructing with batch size {opt.batch_size}', print_color))
 
-    start = torch.cuda.Event(enable_timing=True)
-    end = torch.cuda.Event(enable_timing=True)
     times = []
-
+    imgs = None
     for iteration_test, (imgs, img_paths) in tqdm(enumerate(testing_data_loader), total=len(testing_data_loader)):
         imgs = imgs.to(model.device)
-        start.record()
-        x_rec = reconstruction_batch(imgs, model)
-        end.record()
-        torch.cuda.synchronize()
-        times.append(start.elapsed_time(end))
+
+        if on_cuda:
+            start_evt = torch.cuda.Event(enable_timing=True)
+            end_evt = torch.cuda.Event(enable_timing=True)
+            start_evt.record()
+            x_rec = reconstruction_batch(imgs, model)
+            end_evt.record()
+            torch.cuda.synchronize()
+            times.append(start_evt.elapsed_time(end_evt))
+        else:
+            t0 = time.perf_counter()
+            x_rec = reconstruction_batch(imgs, model)
+            times.append((time.perf_counter() - t0) * 1000.0)  # ms
 
         rec_imgs = [custom_to_pil(x) for x in x_rec]
 
@@ -160,9 +178,12 @@ def run(opt):
             img_path = Path(img_paths[ii])
             img.save(str(output_folder / img_path.name))
 
-    # Compute average time
+    if not times:
+        print(colored("No images were processed; check the data path.", print_color))
+        return
+
     average_time = sum(times) / len(times)
-    print(colored(f"Average elapsed time: {average_time} ms", print_color))
+    print(colored(f"Average elapsed time: {average_time:.2f} ms", print_color))
 
     flops, params = profile(model, inputs=(imgs,), verbose=False)
     print(colored(f"GFLOPs: {flops / 1e9:.2f}", print_color))
@@ -177,7 +198,8 @@ if __name__ == '__main__':
     parser.add_argument('--batch-size', '--bs', type=int, default=8, help='Batch size (default: 8)')
     parser.add_argument('--count-flops-params', action='store_true', help='Count number of flops and parameter of model (default: false)')
     parser.add_argument('--config', '--cfg', default=None, required=False, help='Optional model config path (default None -> assume an existing *-project.yaml config in checkpoint patth/../configs)')
-    parser.add_argument('--device', type=str, default='cuda:0', help='Device for model execution (default: cuda:0)')
+    parser.add_argument('--device', type=str, default='cuda:0', help='Device for model execution (default: cuda:0; falls back to cpu if CUDA is unavailable)')
+    parser.add_argument('--num-workers', '--nw', type=int, default=2, help='DataLoader workers (default: 2; lower it on memory-constrained machines)')
 
     opt = parser.parse_args()
 
