@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Reproducible smoke test for the CE-VAE project.
 
-The test does *not* need a downloaded checkpoint — it builds a CE-VAE model
+The test does *not* need a downloaded checkpoint - it builds a CE-VAE model
 from scratch with all random seeds fixed, runs a deterministic forward pass
 on the bundled sample image (``examples/test_input.png``) and compares the
 result against the bundled reference (``examples/test_reference.png``).
 
-The model the project is solving outputs an image, so — as required — the
+The model the project is solving outputs an image, so - as required - the
 test compares two images. Two complementary checks are reported:
 
 1. **Bit-exact byte hash** (SHA-256) of the model output. Useful as a fast
@@ -317,7 +317,7 @@ def run_check(
             f"(threshold >= {ssim_threshold:.3f}) -> {_format_pass(ssim_ok)}"
         )
     print(
-        f"[RunCheckerTest] max |Δpixel|  : {max_diff:7d}     "
+        f"[RunCheckerTest] max |dpixel|  : {max_diff:7d}     "
         f"(threshold <= {max_diff_threshold})    -> {_format_pass(diff_ok)}"
     )
     print()

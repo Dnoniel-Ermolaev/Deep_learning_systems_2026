@@ -1,5 +1,14 @@
+# Четыре сценария на одном образе. Запускать через
+# `docker compose run --rm <имя сервиса>`.
+#
+# Вывод между машинами может слегка отличаться: разные BLAS / SIMD
+# меняют порядок суммирования и младшие биты float32. Поэтому тесты
+# сравнивают картинки по PSNR/SSIM/max-diff, а не только по хэшу.
+
 services:
-  # 1. Smoke / acceptance test (RunCheckerTest.py).
+
+  # Смок-тест без весов. Гоняет облегчённую модель (~15M),
+  # сверяет результат с examples/test_reference.png.
   cevae-test:
     build:
       context: .
@@ -11,15 +20,15 @@ services:
       - ./output:/app/output
       - ./examples:/app/examples
 
-  # 2. Pytest suite.
+  # Юнит-тесты на формы тензоров и API. Быстро ловят регрессии.
   cevae-pytest:
     image: cevae:cpu
     container_name: cevae-pytest
     command: python -m pytest tests/ -v
     depends_on: [cevae-test]
 
-  # 3. Real inference with the pre-trained checkpoint
-  #    (требует data/imagenet-pre-trained-cevae.ckpt — см. data/README.md).
+  # Инференс полной модели (83M) с чекпойнтом. Сам чекпойнт надо
+  # положить в data/ руками, см. data/README.md.
   cevae-demo:
     image: cevae:cpu
     container_name: cevae-demo
@@ -32,7 +41,7 @@ services:
       - ./output:/app/output
       - ./examples:/app/examples
 
-  # 4. Verify the inference output against the bundled exemplary image.
+  # Сверяет выход cevae-demo с эталонной картинкой по PSNR/SSIM/max-diff.
   cevae-verify:
     image: cevae:cpu
     container_name: cevae-verify

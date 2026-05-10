@@ -1,10 +1,12 @@
-# Git/CI metadata
+# Что не отправлять в контекст сборки.
+
+# git и метаданные
 .git
 .gitignore
 .github
 .gitattributes
 
-# Python build artefacts
+# Питоновский мусор
 __pycache__
 *.pyc
 *.pyo
@@ -19,17 +21,17 @@ build
 dist
 *.egg-info
 
-# Virtual environments
+# Локальные venv
 .venv
 venv
 env
 
-# Editor / IDE
+# IDE
 .idea
 .vscode
 *.swp
 
-# Heavy artefacts that should be mounted, not baked in
+# Тяжёлые файлы - монтирую их через volume, в образ не кладу.
 training_logs
 output
 data/*.ckpt
@@ -38,10 +40,9 @@ data/LSUI*
 *.ckpt
 *.pth
 
-# Documentation source PNGs in the README. Kept inside the image only if
-# really needed; they add ~17 MB. Comment the next line to bundle them.
+# Картинки из README (нужны только для GitHub).
 assets/*.png
 
-# Local test outputs
+# Старые локальные результаты
 examples/output
 examples/_actual_output*.png

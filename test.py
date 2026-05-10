@@ -119,7 +119,7 @@ def chunk_list(lst, n):
 
 
 def run(opt):
-    # Device (works on both GPU and CPU — falls back to CPU automatically).
+    # Device (works on both GPU and CPU - falls back to CPU automatically).
     device = _resolve_device(opt.device)
     on_cuda = device.type == "cuda"
 

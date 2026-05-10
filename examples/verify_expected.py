@@ -3,9 +3,9 @@
 
 После запуска ``examples/quickstart.py`` с реальным чекпойнтом этот
 скрипт сравнивает картинку из ``--actual`` с эталоном из ``--expected``
-по PSNR / SSIM / max |Δpixel| и завершается с кодом ``0`` (PASS) или
+по PSNR / SSIM / max |dpixel| и завершается с кодом ``0`` (PASS) или
 ``1`` (FAIL). Это формальное доказательство того, что в Docker'е модель
-с весами отработала правильно — ровно то, что требуется при сдаче
+с весами отработала правильно - ровно то, что должна делать модель
 проекта.
 
 Пороги намеренно оставлены не очень строгими, чтобы тест проходил между
@@ -95,7 +95,7 @@ def main() -> int:
     print(f"[verify] PSNR        : {psnr:7.2f} dB  (порог >= {args.psnr_threshold:.1f})  -> {'PASS' if psnr_ok else 'FAIL'}")
     if not np.isnan(ssim):
         print(f"[verify] SSIM        : {ssim:7.4f}     (порог >= {args.ssim_threshold:.3f}) -> {'PASS' if ssim_ok else 'FAIL'}")
-    print(f"[verify] max |Δpix|  : {max_diff:7d}     (порог <= {args.max_diff_threshold})    -> {'PASS' if diff_ok else 'FAIL'}")
+    print(f"[verify] max |dpix|  : {max_diff:7d}     (порог <= {args.max_diff_threshold})    -> {'PASS' if diff_ok else 'FAIL'}")
     print()
 
     overall = psnr_ok and ssim_ok and diff_ok
